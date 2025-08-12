@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Night Fury Training Game</title>
+  <style>
+    body { margin: 0; background: #cce0ff; }
+    canvas { display: block; margin: auto; background: #88bbff; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+<script>
+// Game setup
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let player = { x: 100, y: 300, width: 40, height: 40, color: 'blue' };
+let dragon = { x: 500, y: 250, width: 80, height: 80, color: 'black', trust: 0 };
+let food = { x: 300, y: 300, width: 20, height: 20, color: 'green', active: true };
+let keys = {};
+
+window.addEventListener('keydown', e => keys[e.key] = true);
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+function movePlayer() {
+  if (keys['ArrowUp']) player.y -= 3;
+  if (keys['ArrowDown']) player.y += 3;
+  if (keys['ArrowLeft']) player.x -= 3;
+  if (keys['ArrowRight']) player.x += 3;
+}
+
+function checkFoodCollision() {
+  if (food.active &&
+    player.x < food.x + food.width &&
+    player.x + player.width > food.x &&
+    player.y < food.y + food.height &&
+    player.y + player.height > food.y) {
+    food.active = false;
+    dragon.trust += 20; // feeding boosts trust
+  }
+}
+
+function checkDragonInteraction() {
+  if (
+    player.x < dragon.x + dragon.width &&
+    player.x + player.width > dragon.x &&
+    player.y < dragon.y + dragon.height &&
+    player.y + player.height > dragon.y
+  ) {
+    dragon.trust += 0.1; // standing near increases trust
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Player
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // Dragon
+  ctx.fillStyle = dragon.color;
+  ctx.fillRect(dragon.x, dragon.y, dragon.width, dragon.height);
+
+  // Food
+  if (food.active) {
+    ctx.fillStyle = food.color;
+    ctx.fillRect(food.x, food.y, food.width, food.height);
+  }
+
+  // Trust bar
+  ctx.fillStyle = 'grey';
+  ctx.fillRect(20, 20, 200, 20);
+  ctx.fillStyle = 'yellow';
+  ctx.fillRect(20, 20, dragon.trust * 2, 20);
+  ctx.strokeStyle = 'black';
+  ctx.strokeRect(20, 20, 200, 20);
+
+  ctx.fillStyle = 'black';
+  ctx.font = '16px Arial';
+  ctx.fillText(`Dragon Trust: ${Math.floor(dragon.trust)}%`, 20, 60);
+
+  if (dragon.trust >= 100) {
+    ctx.fillStyle = 'green';
+    ctx.font = '30px Arial';
+    ctx.fillText('Night Fury is Tamed! 🐉', 250, 250);
+  }
+}
+
+function gameLoop() {
+  movePlayer();
+  checkFoodCollision();
+  checkDragonInteraction();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
